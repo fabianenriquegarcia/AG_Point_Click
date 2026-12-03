@@ -24,11 +24,11 @@ public class CursorManager : MonoBehaviour
 
     private void Awake()
     {
-        // 1.a. Guarda de instancia (copiá el patrón de InventoryManager)
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
 
         Instance = this;
-        Cursor.visible = false; // Ocultamos el cursor de Windows
+        DontDestroyOnLoad(gameObject); // <-- ESTA LÍNEA hace que viaje a Escena_1
+        Cursor.visible = false;
         _mainCamera = Camera.main;
     }
 
@@ -55,8 +55,14 @@ public class CursorManager : MonoBehaviour
         _cursorRight.position = _mousePos + (Vector2) _rightOffset;
         _cursorArrow.position = _mousePos;
 
+        // Combinamos solo las capas que le importan al cursor (Transición + Interactuable)
+        LayerMask cursorMask = _transitionLayer | _interactableLayer;
+
+       
         // 4. Raycast en el mundo para saber qué hay abajo
-        RaycastHit2D hit = Physics2D.Raycast(_mainCamera.ScreenToWorldPoint(_mousePos), Vector2.zero);
+        // así siempre agarra la cámara activa de la escena actual):
+        if (Camera.main == null) return;
+        RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenToWorldPoint(_mousePos), Vector2.zero, Mathf.Infinity, cursorMask);  // Ahora el Raycast ignora Walkable_Area por completo
 
         ResetCursors();
 

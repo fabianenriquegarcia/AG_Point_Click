@@ -1,37 +1,42 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static UnityEditor.Experimental.GraphView.GraphView;
 
 public class Escena0Controller : SceneController
 {
     [Header("Referencias")]
-    [SerializeField] private RectTransform _spark;       // chispa UI (sigue al mouse)
-    [SerializeField] private UnityEngine.UI.Image _sparkImage;  // el componente Image de tu Spark
-    [SerializeField] private GameObject _rightHint;      // texto/VFX del costado derecho
-    [SerializeField] private GameObject _playerPrefab;
+    [SerializeField] private Camera _mainCamera;
+    [SerializeField] private RectTransform _spark;
+    [SerializeField] private UnityEngine.UI.Image _sparkImage;
+    [SerializeField] private GameObject _rightHint;
+    [SerializeField] private GameObject _playerContainer; // Arrastrá Thing_Container acá
     [SerializeField] private Transform _spawnPoint;
-    [SerializeField] private PlayerInput _playerInput;   // tu script, ARRASTRADO desde la escena
+    [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private CursorManager _cursorManager;
 
     [Header("Carga")]
-    [SerializeField] private float _holdToExplode = 2.5f;  // segundos sosteniendo
-    [SerializeField] private float _chargeDecay = 1f;      // qué rápido baja al soltar
+    [SerializeField] private float _holdToExplode = 2.5f;
+    [SerializeField] private float _chargeDecay = 1f;
 
-    [Header("Salida")]
-    [SerializeField, Range(0.5f, 0.95f)] private float _exitZoneX = 0.85f;
+    //[Header("Salida")]
+    //[SerializeField, Range(0.5f, 0.95f)] private float _exitZoneX = 0.85f;
 
     private float _charge;
     private bool _holding;
 
     private void Start()
     {
-        _playerInput.enabled = false;                 // el jugador "no existe" aún
-        _cursorManager.SetManualMode(true);           // el cursor "no existe" aún
+        _playerContainer.SetActive(false);            // Empieza apagado en la oscuridad
+        _playerInput.enabled = false;
+        _cursorManager.SetManualMode(true);
         _rightHint.SetActive(false);
         ChangePhase(new FaseOscuridad(this));
     }
 
-    // Devuelve TRUE solo en el frame exacto de la explosión
+    private Vector2 GetMouseWorldPos()
+    {
+        return _mainCamera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+    }
+
     private bool TickCharge()
     {
         bool isPressed = Mouse.current.leftButton.isPressed;
@@ -59,7 +64,7 @@ public class Escena0Controller : SceneController
         {
             _holding = false;
 
-            if (_charge > 0f)   // decay: si soltás, la carga "exhala"
+            if (_charge > 0f)
             {
                 _charge = Mathf.Max(_charge - Time.deltaTime * _chargeDecay, 0f);
                 GameEvents.RaiseChargeProgress(_charge);
@@ -73,17 +78,10 @@ public class Escena0Controller : SceneController
     {
         _spark.position = Mouse.current.position.ReadValue();
 
-        float s = Mathf.Lerp(0.5f, 2.5f, _charge);   // rango más dramático
+        float s = Mathf.Lerp(0.5f, 2.5f, _charge);
         _spark.localScale = new Vector3(s, s, 1f);
 
-        // Bonus: la chispa se pone amarilla/altera al cargar
         _sparkImage.color = Color.Lerp(Color.white, new Color(1f, 0.8f, 0.3f), _charge);
-    }
-
-    private bool ClickedInExitZone()
-    {
-        if (!Mouse.current.leftButton.wasPressedThisFrame) return false;
-        return Mouse.current.position.ReadValue().x >= Screen.width * _exitZoneX;
     }
 
     // ================= FASES =================
@@ -99,7 +97,11 @@ public class Escena0Controller : SceneController
         {
             _c.FollowMouse(_c._spark);
             if (_c.TickCharge())
+            {
+                // EXPLOSIÓN 1: Sobre el puntero/chispa
+                GameEvents.RaiseExplosionRequested(_c.GetMouseWorldPos());
                 _c.ChangePhase(new FaseExplosion(_c));
+            }
         }
 
         public void Exit() { }
@@ -109,22 +111,35 @@ public class Escena0Controller : SceneController
     {
         private readonly Escena0Controller _c;
         private float _timer;
+        private bool _playerSpawned;
 
         public FaseExplosion(Escena0Controller c) => _c = c;
 
         public void Enter()
         {
             _c._spark.gameObject.SetActive(false);
-            Object.Instantiate(_c._playerPrefab, _c._spawnPoint.position, Quaternion.identity);
-            GameEvents.RaisePlayerBorn();
-            _timer = 1.5f; // el momento "wow", que respire
+
+            // EXPLOSIÓN 2: Sobre SpawnPoint antes de aparecer el player
+            GameEvents.RaiseExplosionRequested(_c._spawnPoint.position);
+            _timer = 0.35f; // Breve instante para que se vea el impacto antes de aparecer
         }
 
         public void Tick()
         {
             _timer -= Time.deltaTime;
-            if (_timer <= 0f)
+
+            if (!_playerSpawned && _timer <= 0f)
+            {
+                _playerSpawned = true;
+                _c._playerContainer.transform.position = _c._spawnPoint.position;
+                _c._playerContainer.SetActive(true);
+                GameEvents.RaisePlayerBorn();
+                _timer = 1.5f; // El momento "wow", que respire
+            }
+            else if (_playerSpawned && _timer <= 0f)
+            {
                 _c.ChangePhase(new FaseSegundaChispa(_c));
+            }
         }
 
         public void Exit() { }
@@ -135,13 +150,17 @@ public class Escena0Controller : SceneController
         private readonly Escena0Controller _c;
         public FaseSegundaChispa(Escena0Controller c) => _c = c;
 
-        public void Enter() => _c._spark.gameObject.SetActive(true); // la chispa vuelve: "repetí"
+        public void Enter() => _c._spark.gameObject.SetActive(true);
 
         public void Tick()
         {
             _c.FollowMouse(_c._spark);
             if (_c.TickCharge())
+            {
+                // EXPLOSIÓN 3: Sobre el puntero para dar paso a las patitas
+                GameEvents.RaiseExplosionRequested(_c.GetMouseWorldPos());
                 _c.ChangePhase(new FaseCursorNace(_c));
+            }
         }
 
         public void Exit() { }
@@ -158,9 +177,9 @@ public class Escena0Controller : SceneController
         {
             _c._spark.gameObject.SetActive(false);
             GameEvents.RaiseCursorBorn();
-            _c._cursorManager.SetManualMode(false);  // nacen las patitas
-            _c._playerInput.enabled = true;          // nace el control
-            _timer = 2f; // un respiro antes de la señal
+            _c._cursorManager.SetManualMode(false);
+            _c._playerInput.enabled = true;
+            _timer = 2f;
         }
 
         public void Tick()
@@ -182,8 +201,7 @@ public class Escena0Controller : SceneController
 
         public void Tick()
         {
-            if (_c.ClickedInExitZone())
-                GameEvents.RaiseSceneTransitionRequested("Escena_1");
+            // Ahora esperamos a que el personaje camine y toque ExitZone
         }
 
         public void Exit() => _c._rightHint.SetActive(false);
