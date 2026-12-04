@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class DepthScaler : MonoBehaviour
 {
-    [SerializeField] private Transform _depthBottom; // Arrastrá el objeto de la escena
+    [SerializeField] private Transform _depthBottom; // Arrastra el objeto de la escena
     [SerializeField] private Transform _depthTop;
     [SerializeField] private float _scaleAtBottom = 1.0f;
     [SerializeField] private float _scaleAtTop = 0.5f;

@@ -9,7 +9,7 @@ public class CursorManager : MonoBehaviour
     [SerializeField] private RectTransform _cursorMain;   // Patitas
     [SerializeField] private RectTransform _cursorLeft;   // Engranaje (click izq)
     [SerializeField] private RectTransform _cursorRight;  // Ojo (click der)
-    [SerializeField] private RectTransform _cursorArrow;  // Flecha (transición)
+    [SerializeField] private RectTransform _cursorArrow;  // Flecha (transiciÃ³n)
 
     [Header("Offsets desde el centro de las patas")]
     [SerializeField] private Vector2 _leftOffset = new Vector2(-24, 16);
@@ -27,7 +27,7 @@ public class CursorManager : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
 
         Instance = this;
-        DontDestroyOnLoad(gameObject); // <-- ESTA LÍNEA hace que viaje a Escena_1
+        DontDestroyOnLoad(gameObject); // <-- ESTA LÃ­NEA hace que viaje a Escena_1
         Cursor.visible = false;
         _mainCamera = Camera.main;
     }
@@ -44,23 +44,23 @@ public class CursorManager : MonoBehaviour
             return;
         }
 
-        // 1. Posición del mouse en pantalla
+        // 1. PosiciÃ³n del mouse en pantalla
         _mousePos = Mouse.current.position.ReadValue();
 
         // 2. Movemos el contenedor (las patitas van exactamente al mouse)
         _cursorMain.position = _mousePos;
 
         // 3. Posicionamos los secundarios relativos a las patitas
-        _cursorLeft.position = _mousePos + (Vector2) _leftOffset; // acá me dijo Vector3 pero daba error
+        _cursorLeft.position = _mousePos + (Vector2) _leftOffset; // aca me dijo Vector3 pero daba error
         _cursorRight.position = _mousePos + (Vector2) _rightOffset;
         _cursorArrow.position = _mousePos;
 
-        // Combinamos solo las capas que le importan al cursor (Transición + Interactuable)
+        // Combinamos solo las capas que le importan al cursor (TransiciÃ³n + Interactuable)
         LayerMask cursorMask = _transitionLayer | _interactableLayer;
 
        
-        // 4. Raycast en el mundo para saber qué hay abajo
-        // así siempre agarra la cámara activa de la escena actual):
+        // 4. Raycast en el mundo para saber quÃ© hay abajo
+        // asÃ­ siempre agarra la cÃ¡mara activa de la escena actual):
         if (Camera.main == null) return;
         RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenToWorldPoint(_mousePos), Vector2.zero, Mathf.Infinity, cursorMask);  // Ahora el Raycast ignora Walkable_Area por completo
 
@@ -68,12 +68,12 @@ public class CursorManager : MonoBehaviour
 
         if (hit.collider != null)
         {
-            // ¿Es una zona de transición (portal/borde)?
+            // Es una zona de transiciÃ³n (portal/borde)?
             if ((_transitionLayer.value & (1 << hit.collider.gameObject.layer)) != 0)
             {
                 ShowCursor(_cursorArrow);
             }
-            // ¿Es interactuable?
+            // Es interactuable?
             else if ((_interactableLayer.value & (1 << hit.collider.gameObject.layer)) != 0)
             {
                 ShowCursor(_cursorMain);
@@ -101,7 +101,7 @@ public class CursorManager : MonoBehaviour
         cursor.gameObject.SetActive(true);
     }
 
-    // 4.a. Método público para que las escenas controlen
+    // 4.a. MÃ©todo pÃºblico para que las escenas controlen
     public void SetManualMode(bool value)
     {
         _manualMode = value;

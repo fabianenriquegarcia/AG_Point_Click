@@ -34,7 +34,7 @@ public class PlayerInput : MonoBehaviour
     {
         Vector2 worldPoint = GetMouseWorldPosition();
 
-        //PRIORIDAD 1: ¿Hay un interactable abajo del mouse?
+        //PRIORIDAD 1: Hay un interactable abajo del mouse?
         Collider2D hit = Physics2D.OverlapPoint(worldPoint, _interactableLayer);
 
         if (hit != null)
@@ -53,7 +53,7 @@ public class PlayerInput : MonoBehaviour
         // PRIORIDAD 2 :
         if (Physics2D.OverlapPoint(worldPoint, _walkableLayer))
         {
-            _pendingInteractable = null; // Cancelamos interacción previa 
+            _pendingInteractable = null; // Cancelamos interacciÃ³n previa 
             _playerController.SetDestination(worldPoint);
         }
 
@@ -69,15 +69,15 @@ public class PlayerInput : MonoBehaviour
     {
         Vector2 worldPoint = GetMouseWorldPosition();
 
-        // DEBUG: veamos qué toca el raycast sin filtro de capa
+        // DEBUG: veamos quÃ© toca el raycast sin filtro de capa
         Collider2D hitDebug = Physics2D.OverlapPoint(worldPoint);
         if (hitDebug != null)
         {
-            Debug.Log($"[PlayerInput- DEBUG] Toqué: {hitDebug.name} en capa: {LayerMask.LayerToName(hitDebug.gameObject.layer)}");
+            Debug.Log($"[PlayerInput- DEBUG] ToquÃ©: {hitDebug.name} en capa: {LayerMask.LayerToName(hitDebug.gameObject.layer)}");
         }
         else
         {
-            Debug.Log($"[PlayerInput- DEBUG] No toqué nada");
+            Debug.Log($"[PlayerInput- DEBUG] No toquÃ© nada");
         }
 
         Collider2D hit = Physics2D.OverlapPoint(worldPoint, _interactableLayer);
@@ -88,11 +88,11 @@ public class PlayerInput : MonoBehaviour
             Interactable interactable = hit.GetComponent<Interactable>();
 
             Debug.Log($"[PlayerInput- DEBUG] Interactable encontrado: {interactable != null}");
-            interactable?.Examine(); //sólo miramos, no caminamos
+            interactable?.Examine(); //si lo miramos, no caminamos
         }
     }
 
-    // Este método se ejecuta automáticamente cuando PlayerController llega
+    // Este mÃ©todo se ejecuta automÃ¡ticamente cuando PlayerController llega
     private void HandleArrived()
     {
         if (_pendingInteractable != null)

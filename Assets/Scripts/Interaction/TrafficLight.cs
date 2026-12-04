@@ -15,6 +15,6 @@ public class TrafficLight : Interactable
         _isGreen = !_isGreen;
         _spriteRenderer.color = _isGreen ? _colorGreen : _colorRed;
 
-        Debug.Log($"[TrafficLight] Sem·foro ahora est·: {(_isGreen ? "VERDE" : "ROJO")}");
+        Debug.Log($"[TrafficLight] Semaforo ahora est√°: {(_isGreen ? "VERDE" : "ROJO")}");
     }
 }

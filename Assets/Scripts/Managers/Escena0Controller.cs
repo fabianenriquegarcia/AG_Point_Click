@@ -8,7 +8,7 @@ public class Escena0Controller : SceneController
     [SerializeField] private RectTransform _spark;
     [SerializeField] private UnityEngine.UI.Image _sparkImage;
     [SerializeField] private GameObject _rightHint;
-    [SerializeField] private GameObject _playerContainer; // Arrastr· Thing_Container ac·
+    [SerializeField] private GameObject _playerContainer; // Arrastra Thing_Container ac√°
     [SerializeField] private Transform _spawnPoint;
     [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private CursorManager _cursorManager;
@@ -98,7 +98,7 @@ public class Escena0Controller : SceneController
             _c.FollowMouse(_c._spark);
             if (_c.TickCharge())
             {
-                // EXPLOSI”N 1: Sobre el puntero/chispa
+                // EXPLOSI√≥N 1: Sobre el puntero/chispa
                 GameEvents.RaiseExplosionRequested(_c.GetMouseWorldPos());
                 _c.ChangePhase(new FaseExplosion(_c));
             }
@@ -119,7 +119,7 @@ public class Escena0Controller : SceneController
         {
             _c._spark.gameObject.SetActive(false);
 
-            // EXPLOSI”N 2: Sobre SpawnPoint antes de aparecer el player
+            // EXPLOSI√≥N 2: Sobre SpawnPoint antes de aparecer el player
             GameEvents.RaiseExplosionRequested(_c._spawnPoint.position);
             _timer = 0.35f; // Breve instante para que se vea el impacto antes de aparecer
         }
@@ -157,7 +157,7 @@ public class Escena0Controller : SceneController
             _c.FollowMouse(_c._spark);
             if (_c.TickCharge())
             {
-                // EXPLOSI”N 3: Sobre el puntero para dar paso a las patitas
+                // EXPLOSI√≥N 3: Sobre el puntero para dar paso a las patitas
                 GameEvents.RaiseExplosionRequested(_c.GetMouseWorldPos());
                 _c.ChangePhase(new FaseCursorNace(_c));
             }

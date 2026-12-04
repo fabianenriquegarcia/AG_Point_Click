@@ -16,7 +16,7 @@ public class Pickable : Interactable
         }
         else
         {
-            ThoughtBubble.Instance?.Show("No puedo cargar más cosas");
+            ThoughtBubble.Instance?.Show("No puedo cargar mas cosas");
         }
     }
 }

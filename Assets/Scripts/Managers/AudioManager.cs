@@ -58,7 +58,7 @@ public class AudioManager : MonoBehaviour
     private void HandleChargeCompleted()
     {
         _droneSource.Stop();
-        _droneSource.pitch = 1f; // reset para la próxima vez
+        _droneSource.pitch = 1f; // reset para la prÃ³xima vez
         _sfxSource.PlayOneShot(_explosionClip);
         _musicSource.clip = _genesisTheme;  // "El Despertar"
         _musicSource.Play();
@@ -68,7 +68,7 @@ public class AudioManager : MonoBehaviour
 
     private void HandleCursorBorn()
     {
-        // Idea para después: acá entra una capa nueva del tema
+        // Idea para despuÃ©s: acÃ¡ entra una capa nueva del tema
         // (segunda AudioSource con un pad, volumen 0 -> fade in)
     }
 }

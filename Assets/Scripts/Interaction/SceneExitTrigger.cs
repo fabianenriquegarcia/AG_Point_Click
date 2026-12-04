@@ -9,7 +9,7 @@ public class SceneExitTrigger : MonoBehaviour
     {
         if (_triggered) return;
 
-        // Verificamos que quien entró sea el jugador
+        // Verificamos que quien entrÃ³ sea el jugador
         if (other.GetComponent<PlayerController>() != null)
         {
             _triggered = true;
