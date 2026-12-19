@@ -1,8 +1,11 @@
+// Interaction/Pickable.cs
+// Objeto que se puede levantar y pasa al inventario; si está lleno, avisa con un texto configurable.
 using UnityEngine;
 
 public class Pickable : Interactable
 {
     [SerializeField] private ItemSO _itemData;
+    [SerializeField] private string _inventoryFullText = "No puedo cargar mas cosas";
 
     public override void Interact()
     {
@@ -16,7 +19,7 @@ public class Pickable : Interactable
         }
         else
         {
-            ThoughtBubble.Instance?.Show("No puedo cargar mas cosas");
+            ThoughtBubble.Instance?.Show(_inventoryFullText);
         }
     }
 }

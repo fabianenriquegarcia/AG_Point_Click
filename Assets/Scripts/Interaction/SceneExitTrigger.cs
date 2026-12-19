@@ -1,3 +1,6 @@
+// Interaction/SceneExitTrigger.cs
+// Collider 2D que detecta al jugador y dispara GameEvents.RaiseSceneTransitionRequested.
+// Chequea tanto OnTriggerEnter2D como OnTriggerStay2D, por si el jugador llega a spawnear ya adentro del área.
 using UnityEngine;
 
 public class SceneExitTrigger : MonoBehaviour
@@ -6,6 +9,16 @@ public class SceneExitTrigger : MonoBehaviour
     private bool _triggered;
 
     private void OnTriggerEnter2D(Collider2D other)
+    {
+        TryTriggerExit(other);
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        TryTriggerExit(other);
+    }
+
+    private void TryTriggerExit(Collider2D other)
     {
         if (_triggered) return;
 
