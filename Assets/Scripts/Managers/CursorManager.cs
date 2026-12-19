@@ -106,14 +106,13 @@ public class CursorManager : MonoBehaviour
 
     private void HandleInteractableHover(Collider2D hitCollider)
     {
-        ShowCursor(_cursorMain);
-
         Interactable interactable = hitCollider.GetComponent<Interactable>();
         InteractionProfile profile = interactable != null ? interactable.profile : null;
 
         if (profile == null)
         {
             // Sin perfil asignado: comportamiento histórico, no romper objetos existentes.
+            ShowCursor(_cursorMain);
             _cursorLeft.gameObject.SetActive(true);
             _cursorRight.gameObject.SetActive(true);
             return;
@@ -122,7 +121,13 @@ public class CursorManager : MonoBehaviour
         RectTransform profileCursor = FindCursorTransform(profile.hoverCursor);
         if (profileCursor != null)
         {
+            // El perfil define un cursor propio: lo reemplaza, no convive con las patitas.
             profileCursor.gameObject.SetActive(true);
+        }
+        else
+        {
+            // El perfil no define cursor (ej. "solo informativo"): se queda en patitas.
+            ShowCursor(_cursorMain);
         }
 
         if (profile.showHoverLabel)
