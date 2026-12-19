@@ -40,7 +40,10 @@ public class PlayerInput : MonoBehaviour
         if (hit != null)
         {
             Interactable interactable = hit.GetComponent<Interactable>();
-            if (interactable != null && interactable.interactionPoint != null)
+            bool walkAllowed = interactable != null && interactable.interactionPoint != null
+                && (interactable.profile == null || interactable.profile.allowWalkOnClick);
+
+            if (walkAllowed)
             {
                 //Guardamos para interactuar al llegar
                 _pendingInteractable = interactable;
@@ -88,7 +91,14 @@ public class PlayerInput : MonoBehaviour
             Interactable interactable = hit.GetComponent<Interactable>();
 
             Debug.Log($"[PlayerInput- DEBUG] Interactable encontrado: {interactable != null}");
-            interactable?.Examine(); //si lo miramos, no caminamos
+
+            bool examineAllowed = interactable != null
+                && (interactable.profile == null || interactable.profile.clickTriggersExamine);
+
+            if (examineAllowed)
+            {
+                interactable.Examine(); //si lo miramos, no caminamos
+            }
         }
     }
 

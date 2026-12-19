@@ -183,6 +183,7 @@ MonoBehaviour:
   _transitionLayer:
     serializedVersion: 2
     m_Bits: 128
+  _cursorBindings: []
   _manualMode: 0
 --- !u!1 &160245820
 GameObject:
@@ -547,7 +548,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThoughtBubble
   _panel: {fileID: 160245820}
   _text: {fileID: 1646867659}
-  _followTarget: {fileID: 1423570921}
+  _followTarget: {fileID: 0}
   _offset: {x: 0, y: 1.2, z: 0}
 --- !u!1 &377635817
 GameObject:
@@ -819,6 +820,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
   _interactionPoint: {fileID: 1701822819}
   _examineText: No veo nada estecial Watson jaja.
+  _profile: {fileID: 0}
+  _hoverLabelText: 
   _itemData: {fileID: 11400000, guid: d3399f73aa19279408923fa79e07e238, type: 2}
 --- !u!212 &472481494
 SpriteRenderer:
@@ -1615,6 +1618,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
   _interactionPoint: {fileID: 321728994}
   _examineText: Es una llave inglesa
+  _profile: {fileID: 0}
+  _hoverLabelText: 
   _itemData: {fileID: 11400000, guid: d3399f73aa19279408923fa79e07e238, type: 2}
 --- !u!58 &881255625
 CircleCollider2D:
@@ -1922,11 +1927,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!4 &1423570921 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5557851013354636813, guid: dfa64030dd4f06e4ab613e336e77b030, type: 3}
-  m_PrefabInstance: {fileID: 9124296174794638458}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1435801507
 GameObject:
   m_ObjectHideFlags: 0
@@ -2112,6 +2112,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrafficLight
   _interactionPoint: {fileID: 323724130}
   _examineText: Es un dispositivo que cambia de color.
+  _profile: {fileID: 0}
+  _hoverLabelText: 
   _spriteRenderer: {fileID: 1454891291}
   _colorRed: {r: 1, g: 0, b: 0, a: 1}
   _colorGreen: {r: 0, g: 1, b: 0, a: 1}

@@ -1,3 +1,9 @@
+// Managers/CursorManager.cs
+// Singleton (persiste entre escenas) que reemplaza el cursor del sistema por sprites propios.
+// Decide qué mostrar según la capa bajo el mouse y, si es interactuable, según el InteractionProfile
+// del objeto (si no tiene perfil asignado, mantiene el comportamiento histórico de mostrar
+// engranaje+ojito juntos, para no romper objetos existentes).
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,6 +24,16 @@ public class CursorManager : MonoBehaviour
     [Header("Layers")]
     [SerializeField] private LayerMask _interactableLayer;
     [SerializeField] private LayerMask _transitionLayer;  // Nueva capa para bordes/portales
+
+    [System.Serializable]
+    private struct CursorBinding
+    {
+        public CursorType type;
+        public RectTransform transform;
+    }
+
+    [Header("Tabla de equivalencias: CursorType -> cursor real de la escena")]
+    [SerializeField] private List<CursorBinding> _cursorBindings = new List<CursorBinding>();
 
     private Camera _mainCamera;
     private Vector2 _mousePos;
@@ -41,6 +57,7 @@ public class CursorManager : MonoBehaviour
         if (_manualMode)
         {
             ResetCursors();
+            HoverLabel.Instance?.Hide();
             return;
         }
 
@@ -65,6 +82,7 @@ public class CursorManager : MonoBehaviour
         RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenToWorldPoint(_mousePos), Vector2.zero, Mathf.Infinity, cursorMask);  // Ahora el Raycast ignora Walkable_Area por completo
 
         ResetCursors();
+        HoverLabel.Instance?.Hide();
 
         if (hit.collider != null)
         {
@@ -76,9 +94,7 @@ public class CursorManager : MonoBehaviour
             // Es interactuable?
             else if ((_interactableLayer.value & (1 << hit.collider.gameObject.layer)) != 0)
             {
-                ShowCursor(_cursorMain);
-                _cursorLeft.gameObject.SetActive(true);
-                _cursorRight.gameObject.SetActive(true);
+                HandleInteractableHover(hit.collider);
             }
         }
         else
@@ -86,6 +102,44 @@ public class CursorManager : MonoBehaviour
             // Suelo normal: solo patitas
             ShowCursor(_cursorMain);
         }
+    }
+
+    private void HandleInteractableHover(Collider2D hitCollider)
+    {
+        ShowCursor(_cursorMain);
+
+        Interactable interactable = hitCollider.GetComponent<Interactable>();
+        InteractionProfile profile = interactable != null ? interactable.profile : null;
+
+        if (profile == null)
+        {
+            // Sin perfil asignado: comportamiento histórico, no romper objetos existentes.
+            _cursorLeft.gameObject.SetActive(true);
+            _cursorRight.gameObject.SetActive(true);
+            return;
+        }
+
+        RectTransform profileCursor = FindCursorTransform(profile.hoverCursor);
+        if (profileCursor != null)
+        {
+            profileCursor.gameObject.SetActive(true);
+        }
+
+        if (profile.showHoverLabel)
+        {
+            HoverLabel.Instance?.Show(interactable.hoverLabelText, interactable.transform);
+        }
+    }
+
+    private RectTransform FindCursorTransform(CursorType type)
+    {
+        if (type == null) return null;
+
+        foreach (var binding in _cursorBindings)
+        {
+            if (binding.type == type) return binding.transform;
+        }
+        return null;
     }
 
     private void ResetCursors()
