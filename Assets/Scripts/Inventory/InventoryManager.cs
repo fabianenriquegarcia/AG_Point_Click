@@ -1,3 +1,6 @@
+// Inventory/InventoryManager.cs
+// Singleton con la lista de ítems recogidos, máximo de slots configurable (fuente única de verdad
+// para ese máximo) y evento OnInventoryChanged para que la UI se refresque.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,6 +12,7 @@ public class InventoryManager : MonoBehaviour
     [SerializeField] private int _maxSlots = 4;
     private List<ItemSO> _items = new List<ItemSO>();
 
+    public int MaxSlots => _maxSlots;
     public event Action OnInventoryChanged;
 
     private void Awake()
